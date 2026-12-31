@@ -124,14 +124,21 @@
     btnRunOcr.disabled = true;
     statusText.textContent = "กำลังอ่านตัวเลข... (ครั้งแรกอาจใช้เวลาสักครู่)";
     try {
-      const r = await PangyaOcr.read(ImageScanner.getZoneCanvas("dist"));
-      // ล้างค่าจากรูปก่อนหน้า กันเอาค่าเก่าไปคำนวณ
+      const r = await PangyaOcr.read(
+        ImageScanner.getZoneCanvas("dist"),
+        ImageScanner.getZoneCanvas("wind", 1)
+      );
+      // ค่าที่อ่านไม่ได้จะเว้นว่าง กันเอาค่าเก่าไปคำนวณ
       inDistance.value = r.distance ?? "";
       inHeight.value = r.height ?? "";
-      statusText.textContent =
-        r.distance !== null && r.height !== null
-          ? "อ่านได้แล้ว กรุณาตรวจตัวเลขกับรูปก่อนใช้"
-          : `อ่านได้ไม่ครบ (ข้อความที่เห็น: "${r.raw || "-"}") ปรับกรอบโซน 1 หรือกรอกเอง`;
+      inWindSpeed.value = r.speed ?? "";
+      inWindAngle.value = r.angle ?? "";
+      const missing = [["ระยะ", r.distance], ["ความสูง", r.height], ["แรงลม", r.speed], ["มุมลม", r.angle]]
+        .filter(([, v]) => v === null)
+        .map(([k]) => k);
+      statusText.textContent = missing.length
+        ? `อ่านไม่ได้: ${missing.join(", ")} (ปรับกรอบหรือกรอกเอง)`
+        : "อ่านได้ครบ กรุณาตรวจตัวเลขกับรูปก่อนใช้";
     } catch (err) {
       statusText.textContent = `OCR ไม่สำเร็จ: ${err.message || err}`;
     } finally {
@@ -170,7 +177,7 @@
 
     // 2. คำนวณระยะคร่าว ๆ ให้เห็นภาพบนหน้าแอปทันที (เบื้องต้น)
     const windRad = (p.windAngle * Math.PI) / 180;
-    const headWind = p.windSpeed * Math.cos(windRad); // บวก=ลมต้าน, ลบ=ลมตาม
+    const headWind = -p.windSpeed * Math.cos(windRad); // บวก=ลมต้าน, ลบ=ลมตาม
     const crossWind = p.windSpeed * Math.sin(windRad);
     const estDistance = p.distance + p.height * 0.9 + headWind * 0.95;
     const powerPct = p.clubDistance > 0 ? (estDistance / p.clubDistance) * 100 : 0;
