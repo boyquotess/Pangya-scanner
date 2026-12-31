@@ -113,7 +113,7 @@
         </div>
 
         <div class="action-row">
-          <button id="btnRunOcr" class="btn btn-secondary" disabled>🔍 อ่านตัวเลขระยะ/ลม (OCR)</button>
+          <button id="btnRunOcr" class="btn btn-secondary" disabled>🔍 อ่านระยะ/ความสูง (OCR)</button>
           <button id="btnSendToCalc" class="btn btn-accent">🚀 ส่งค่าไปคำนวณ</button>
           <button id="btnCopySummary" class="btn btn-outline">📋 คัดลอกค่า</button>
         </div>
@@ -176,8 +176,10 @@
   <!-- Hidden source image canvas -->
   <canvas id="sourceCanvas" hidden></canvas>
 
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/scanner.js"></script>
+  <script src="js/ocr.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

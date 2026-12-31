@@ -99,6 +99,20 @@ window.ImageScanner = (() => {
     renderZone("slope");
   }
 
+  // ตัดจากรูปต้นฉบับแบบไม่ยืดสัดส่วน และขยาย 3 เท่าให้ OCR อ่านง่าย
+  function getZoneCanvas(zoneKey, scale = 3) {
+    const z = zones[zoneKey];
+    const sx = Math.round(z.rx * loadedImage.naturalWidth);
+    const sy = Math.round(z.ry * loadedImage.naturalHeight);
+    const sw = Math.max(1, Math.round(z.rw * loadedImage.naturalWidth));
+    const sh = Math.max(1, Math.round(z.rh * loadedImage.naturalHeight));
+    const c = document.createElement("canvas");
+    c.width = sw * scale;
+    c.height = sh * scale;
+    c.getContext("2d").drawImage(sourceCanvas, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    return c;
+  }
+
   function getZoneDataUrl(zoneKey) {
     return canvases[zoneKey] ? canvases[zoneKey].toDataURL("image/png") : null;
   }
@@ -109,6 +123,7 @@ window.ImageScanner = (() => {
     nudgeZone,
     renderAllZones,
     getZoneDataUrl,
+    getZoneCanvas,
     hasImage: () => Boolean(loadedImage)
   };
 })();

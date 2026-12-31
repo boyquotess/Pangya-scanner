@@ -118,12 +118,31 @@
     });
   });
 
-  // --- OCR Hook (Ready for Tesseract.js or Android ML Kit) ---
-  btnRunOcr.addEventListener("click", () => {
+  // --- OCR ---
+  btnRunOcr.addEventListener("click", async () => {
     if (!ImageScanner.hasImage()) return;
-    statusText.textContent =
-      "โหมดต้นแบบ MVP: เตรียมภาพ 3 โซนเรียบร้อยแล้ว สามารถต่อ Tesseract.js หรือ Android ML Kit เพื่ออ่านตัวเลขอัตโนมัติได้ทันที";
+    btnRunOcr.disabled = true;
+    statusText.textContent = "กำลังอ่านตัวเลข... (ครั้งแรกอาจใช้เวลาสักครู่)";
+    try {
+      const r = await PangyaOcr.read(ImageScanner.getZoneCanvas("dist"));
+      // ล้างค่าจากรูปก่อนหน้า กันเอาค่าเก่าไปคำนวณ
+      inDistance.value = r.distance ?? "";
+      inHeight.value = r.height ?? "";
+      statusText.textContent =
+        r.distance !== null && r.height !== null
+          ? "อ่านได้แล้ว กรุณาตรวจตัวเลขกับรูปก่อนใช้"
+          : `อ่านได้ไม่ครบ (ข้อความที่เห็น: "${r.raw || "-"}") ปรับกรอบโซน 1 หรือกรอกเอง`;
+    } catch (err) {
+      statusText.textContent = `OCR ไม่สำเร็จ: ${err.message || err}`;
+    } finally {
+      btnRunOcr.disabled = false;
+    }
   });
+
+  // ข้อความตอบกลับจากแอป Android
+  window.onNativeResult = (msg) => {
+    statusText.textContent = msg;
+  };
 
   // --- Build Payload & Calculate / Bridge ---
   function getPayload() {
