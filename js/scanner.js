@@ -15,10 +15,11 @@ window.ImageScanner = (() => {
   let loadedImage = null;
 
   // สัดส่วนเริ่มต้นของแต่ละโซนเทียบกับภาพหน้าจอเกมแนวนอน (0.0 - 1.0)
+    // สัดส่วนเริ่มต้นของแต่ละโซนเทียบกับภาพหน้าจอเกมแนวนอน 20:9 (เช่น 2000x900)
   const defaultZones = {
-    dist: { rx: 0.45, ry: 0.31, rw: 0.14, rh: 0.11 },
-    wind: { rx: 0.8333, ry: 0.165, rw: 0.1335, rh: 0.297 },
-    slope: { rx: 0.06, ry: 0.65, rw: 0.14, rh: 0.26 }
+    dist: { rx: 0.458, ry: 0.309, rw: 0.115, rh: 0.118 },
+    wind: { rx: 0.8305, ry: 0.159, rw: 0.138, rh: 0.307 },
+    slope: { rx: 0.0605, ry: 0.81, rw: 0.062, rh: 0.138 }
   };
 
   let zones = JSON.parse(JSON.stringify(defaultZones));
@@ -49,23 +50,26 @@ window.ImageScanner = (() => {
     if (loadedImage) renderAllZones();
   }
 
-  function nudgeZone(zoneKey, dxPx, dyPx, zoomDelta = 0) {
+    function nudgeZone(zoneKey, dxPx, dyPx, zoomDelta = 0) {
     if (!loadedImage || !zones[zoneKey]) return;
     const z = zones[zoneKey];
     const iw = loadedImage.naturalWidth;
     const ih = loadedImage.naturalHeight;
 
-    z.rx = Math.min(Math.max(0, z.rx + dxPx / iw), 1 - z.rw);
-    z.ry = Math.min(Math.max(0, z.ry + dyPx / ih), 1 - z.rh);
-
     if (zoomDelta !== 0) {
       const scale = zoomDelta > 0 ? 0.96 : 1.04;
-      z.rw = Math.min(Math.max(0.05, z.rw * scale), 0.9);
-      z.rh = Math.min(Math.max(0.05, z.rh * scale), 0.9);
+      const cx = z.rx + z.rw / 2;
+      const cy = z.ry + z.rh / 2;
+      z.rw = Math.min(Math.max(0.03, z.rw * scale), 0.9);
+      z.rh = Math.min(Math.max(0.03, z.rh * scale), 0.9);
+      z.rx = cx - z.rw / 2;
+      z.ry = cy - z.rh / 2;
     }
+
+    z.rx = Math.min(Math.max(0, z.rx + dxPx / iw), 1 - z.rw);
+    z.ry = Math.min(Math.max(0, z.ry + dyPx / ih), 1 - z.rh);
     renderZone(zoneKey);
   }
-
   function renderZone(zoneKey) {
     if (!loadedImage) return;
     const z = zones[zoneKey];
